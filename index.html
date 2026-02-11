@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>给你的生日惊喜 ✨</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "楷体", "STKaiti", "Ma Shan Zheng", cursive;
+            background: #0a0a1a;
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+        }
+        
+        .progress-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+        
+        .indicator-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.5s ease;
+        }
+        
+        .indicator-dot.active {
+            background: #ffb347;
+            box-shadow: 0 0 10px #ffb347;
+        }
+        
+        .page {
+            display: none;
+            position: relative;
+            min-height: 100vh;
+            width: 100%;
+            padding: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        
+        .page.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .magic-btn {
+            background: linear-gradient(45deg, #ffb347, #ffcc33);
+            color: #5a2d0c;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 40px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(255, 179, 71, 0.4);
+            font-family: "楷体", "STKaiti", cursive;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .magic-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.7s ease;
+        }
+        
+        .magic-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 179, 71, 0.6);
+        }
+        
+        .magic-btn:hover::before {
+            left: 100%;
+        }
+        
+        #countdown-page {
+            background: radial-gradient(circle at center, rgba(26, 26, 46, 0.9) 0%, rgba(10, 10, 26, 0.95) 100%);
+        }
+        
+        .countdown-wrapper {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            margin: 0 auto 40px;
+        }
+        
+        .countdown-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top: 2px solid #ffb347;
+            animation: spin 2s linear infinite;
+        }
+        
+        .countdown-ring:nth-child(2) {
+            width: 90%;
+            height: 90%;
+            top: 5%;
+            left: 5%;
+            animation: spin 1.5s linear infinite reverse;
+            border-color: transparent transparent #ffcc33 #ffcc33;
+        }
+        
+        .countdown-display {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5rem;
+            font-weight: bold;
+            color: #ffb347;
+            text-shadow: 0 0 20px rgba(255, 179, 71, 0.7);
+        }
+        
+        .countdown-msg {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            opacity: 0.8;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        #birthday-page {
+            background: linear-gradient(135deg, rgba(15, 52, 96, 0.9) 0%, rgba(83, 52, 131, 0.9) 100%);
+        }
+        
+        .title-glow {
+            font-size: 4.5rem;
+            margin-bottom: 30px;
+            background: linear-gradient(45deg, #ffcc33, #ffb347, #ff9966);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 5px 20px rgba(255, 179, 71, 0.3);
+            position: relative;
+            display: inline-block;
+        }
+        
+        .title-glow::before, .title-glow::after {
+            content: '🎂';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2.5rem;
+            opacity: 0.7;
+        }
+        
+        .title-glow::before {
+            left: -60px;
+        }
+        
+        .title-glow::after {
+            right: -60px;
+        }
+        
+        .blessing-frame {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto 50px;
+            padding: 40px 30px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+        
+        .frame-corner {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+        }
+        
+        .frame-corner.tl {
+            top: 15px;
+            left: 15px;
+            border-top: 2px solid #ffb347;
+            border-left: 2px solid #ffb347;
+        }
+        
+        .frame-corner.tr {
+            top: 15px;
+            right: 15px;
+            border-top: 2px solid #ffb347;
+            border-right: 2px solid #ffb347;
+        }
+        
+        .frame-corner.bl {
+            bottom: 15px;
+            left: 15px;
+            border-bottom: 2px solid #ffb347;
+            border-left: 2px solid #ffb347;
+        }
+        
+        .frame-corner.br {
+            bottom: 15px;
+            right: 15px;
+            border-bottom: 2px solid #ffb347;
+            border-right: 2px solid #ffb347;
+        }
+        
+        .frame-decoration {
+            position: absolute;
+            font-size: 1.5rem;
+            opacity: 0.6;
+        }
+        
+        .decoration-heart {
+            top: 10px;
+            right: 50px;
+            color: #ff6b6b;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .decoration-star {
+            bottom: 10px;
+            left: 50px;
+            color: #ffcc33;
+            animation: float 3s ease-in-out infinite reverse;
+        }
+        
+        .decoration-gift {
+            top: 50px;
+            left: 10px;
+            color: #4ecdc4;
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        .decoration-balloon {
+            bottom: 50px;
+            right: 10px;
+            color: #ff9ff3;
+            animation: float 4s ease-in-out infinite reverse;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .blessing-content {
+            position: relative;
+            z-index: 2;
+            line-height: 1.8;
+            font-size: 1.3rem;
+            color: #f0f0f0;
+        }
+        
+        .blessing-content p {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .blessing-content p:last-child {
+            text-align: center;
+            font-size: 1.4rem;
+            color: #ffcc33;
+            margin-top: 20px;
+        }
+        
+        #cake-page {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.9) 0%, rgba(15, 52, 96, 0.9) 100%);
+        }
+        
+        .cake-scene {
+            position: relative;
+            width: 300px;
+            height: 350px;
+            margin: 0 auto 40px;
+        }
+        
+        .cake-body {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 220px;
+            height: 100px;
+            background: linear-gradient(to top, #f8c8dc, #ffb6c1);
+            border-radius: 10px 10px 0 0;
+        }
+        
+        .cake-top {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 240px;
+            height: 40px;
+            background: linear-gradient(to bottom, #ffccd5, #ffb6c1);
+            border-radius: 50%;
+        }
+        
+        .candle {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 120px;
+            background: linear-gradient(to top, #ffffff, #f0f0f0);
+            border-radius: 5px;
+        }
+        
+        .flame {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 40px;
+            background: radial-gradient(circle at 30% 30%, #ffec8b, #ff8c00, #ff4500);
+            border-radius: 50% 50% 20% 20%;
+            animation: flicker 0.4s infinite alternate;
+            cursor: pointer;
+        }
+        
+        .flame.blown {
+            animation: blowOut 0.8s forwards;
+        }
+        
+        @keyframes flicker {
+            0%, 100% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+            50% { transform: translateX(-50%) scale(1.1, 0.9) rotate(2deg); }
+        }
+        
+        @keyframes blowOut {
+            0% { opacity: 1; transform: translateX(-50%) scale(1); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(20px) scale(0.1); filter: blur(5px); }
+        }
+        
+        .instruction {
+            font-size: 1.3rem;
+            margin-top: 20px;
+            color: #ffcc33;
+        }
+        
+        .blessings-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            margin-top: 50px;
+            overflow: hidden;
+        }
+        
+        .blessing-word {
+            position: absolute;
+            font-size: 1.5rem;
+            color: #fff;
+            font-weight: bold;
+            opacity: 0;
+            transform: scale(0.1) rotate(0deg);
+            animation: flyIn 0.8s forwards;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            padding: 12px 20px;
+            border-radius: 30px;
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.9), rgba(255, 193, 7, 0.9));
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            z-index: 5;
+            min-width: 80px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        
+        .blessing-word::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid rgba(255, 107, 107, 0.9);
+            z-index: 4;
+        }
+        
+        .blessing-word.color-1 {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.9), rgba(255, 193, 7, 0.9));
+        }
+        
+        .blessing-word.color-1::after {
+            border-top-color: rgba(255, 107, 107, 0.9);
+        }
+        
+        .blessing-word.color-2 {
+            background: linear-gradient(135deg, rgba(77, 171, 247, 0.9), rgba(102, 126, 234, 0.9));
+        }
+        
+        .blessing-word.color-2::after {
+            border-top-color: rgba(77, 171, 247, 0.9);
+        }
+        
+        .blessing-word.color-3 {
+            background: linear-gradient(135deg, rgba(106, 176, 76, 0.9), rgba(139, 195, 74, 0.9));
+        }
+        
+        .blessing-word.color-3::after {
+            border-top-color: rgba(106, 176, 76, 0.9);
+        }
+        
+        .blessing-word.color-4 {
+            background: linear-gradient(135deg, rgba(179, 136, 235, 0.9), rgba(149, 117, 205, 0.9));
+        }
+        
+        .blessing-word.color-4::after {
+            border-top-color: rgba(179, 136, 235, 0.9);
+        }
+        
+        @keyframes flyIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.1) rotate(0deg) translate(0, 0);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(var(--rotate)) translate(var(--tx), var(--ty));
+            }
+        }
+        
+        #languages-page {
+            background: linear-gradient(135deg, rgba(22, 33, 62, 0.9) 0%, rgba(15, 52, 96, 0.9) 100%);
+            overflow: hidden;
+        }
+        
+        .language-blessings {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            margin: 30px auto;
+            overflow: hidden;
+        }
+        
+        .language-bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            padding: 15px 20px;
+            text-align: center;
+            min-width: 150px;
+            opacity: 0;
+            transform: scale(0.1) rotate(0deg);
+            animation: bubbleFlyIn 1s forwards;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        @keyframes bubbleFlyIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.1) rotate(0deg) translate(0, 0);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(var(--rotate)) translate(var(--tx), var(--ty));
+            }
+        }
+        
+        .language-flag {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        
+        .language-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #ffcc33;
+        }
+        
+        .language-text {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+        
+        #letter-page {
+            background: #f5e9c9;
+            text-align: left;
+        }
+        
+        .letter-wrapper {
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23f5e9c9"/><path d="M0,20 L100,20 M0,40 L100,40 M0,60 L100,60 M0,80 L100,80" stroke="%23e0d4b3" stroke-width="1" opacity="0.5"/></svg>');
+            background-size: 100% auto;
+            border-radius: 5px;
+            padding: 50px 40px;
+            max-width: 800px;
+            margin: 0 auto;
+            border: 1px solid #d4b97a;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            position: relative;
+            font-family: 'Ma Shan Zheng', 'ZCOOL XiaoWei', cursive;
+            color: #5a3921;
+            line-height: 2;
+            font-size: 1.3rem;
+        }
+        
+        .letter-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 1px solid rgba(212, 185, 122, 0.3);
+            pointer-events: none;
+        }
+        
+        .letter-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            color: #8b4513;
+            font-family: 'Ma Shan Zheng', cursive;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        .letter-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 25%;
+            width: 50%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, #8b4513, transparent);
+        }
+        
+        .month-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed #d4b97a;
+        }
+        
+        .month-title {
+            font-size: 1.6rem;
+            color: #b8860b;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .month-content {
+            font-size: 1.2rem;
+            color: #5a3921;
+            padding-left: 20px;
+        }
+        
+        .signature {
+            text-align: right;
+            font-size: 1.8rem;
+            margin-top: 50px;
+            color: #8b4513;
+            font-style: italic;
+        }
+        
+        #song-page {
+            background: linear-gradient(135deg, rgba(15, 52, 96, 0.9) 0%, rgba(83, 52, 131, 0.9) 100%);
+        }
+        
+        .song-title {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: #ffb347;
+        }
+        
+        .song-player {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 700px;
+            margin: 0 auto 40px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .vinyl {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #111, #333, #111);
+            margin: 0 auto 30px;
+            position: relative;
+            box-shadow: inset 0 0 20px #000, 0 10px 20px rgba(0, 0, 0, 0.3);
+            animation: rotate 20s linear infinite;
+            animation-play-state: paused;
+        }
+        
+        .vinyl.playing {
+            animation-play-state: running;
+        }
+        
+        .vinyl::before, .vinyl::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+        }
+        
+        .vinyl::before {
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            background: radial-gradient(circle, #222, #000);
+        }
+        
+        .vinyl::after {
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            transform: translate(-50%, -50%);
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .lyrics {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            min-height: 150px;
+            color: #ffd166;
+        }
+        
+        audio {
+            width: 100%;
+            margin-top: 20px;
+            filter: sepia(0.5) hue-rotate(20deg);
+        }
+        
+        #end-page {
+            background: radial-gradient(circle at center, rgba(26, 26, 46, 0.9) 0%, rgba(10, 10, 26, 0.95) 100%);
+        }
+        
+        .final-title {
+            font-size: 4rem;
+            margin-bottom: 30px;
+            color: #ffb347;
+        }
+        
+        .final-message {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .forever {
+            font-size: 1.5rem;
+            color: #ffcc33;
+            margin-top: 50px;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            .title-glow { font-size: 2.8rem; }
+            .title-glow::before, .title-glow::after { display: none; }
+            .blessing-frame { padding: 30px 20px; margin: 0 10px 40px; }
+            .blessing-word { font-size: 1.2rem; padding: 10px 15px; }
+            .letter-wrapper { padding: 30px 20px; }
+            .letter-title { font-size: 2rem; }
+            .month-title { font-size: 1.4rem; }
+            .month-content { font-size: 1.1rem; }
+            .song-title { font-size: 2.5rem; }
+            .final-title { font-size: 3rem; }
+            .language-blessings { height: 800px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+    
+    <div class="progress-indicator">
+        <div class="indicator-dot active" data-page="0"></div>
+        <div class="indicator-dot" data-page="1"></div>
+        <div class="indicator-dot" data-page="2"></div>
+        <div class="indicator-dot" data-page="3"></div>
+        <div class="indicator-dot" data-page="4"></div>
+        <div class="indicator-dot" data-page="5"></div>
+        <div class="indicator-dot" data-page="6"></div>
+    </div>
+    
+    <div id="countdown-page" class="page active">
+        <div class="container">
+            <div class="countdown-wrapper">
+                <div class="countdown-ring"></div>
+                <div class="countdown-ring"></div>
+                <div class="countdown-display" id="countdown-display">5</div>
+            </div>
+            <h2 class="countdown-msg" id="countdown-msg">叮叮叮！猜猜宝要干嘛呀嘻嘻...</h2>
+            <div id="reveal-area" style="display: none;">
+                <button class="magic-btn" onclick="nextPage()">点击揭秘宝的礼物喔 🎁</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="birthday-page" class="page">
+        <div class="container">
+            <h1 class="title-glow">生日快乐！</h1>
+            
+            <div class="blessing-frame">
+                <div class="frame-corner tl"></div>
+                <div class="frame-corner tr"></div>
+                <div class="frame-corner bl"></div>
+                <div class="frame-corner br"></div>
+                
+                <div class="frame-decoration decoration-heart">❤️</div>
+                <div class="frame-decoration decoration-star">⭐</div>
+                <div class="frame-decoration decoration-gift">🎁</div>
+                <div class="frame-decoration decoration-balloon">🎈</div>
+                
+                <div class="blessing-content">
+                    <p>正月初一的生日，好像暂时还很难能在一起庆祝</p>
+                    <p>没有办法一起吹蜡烛，一起切蛋糕，也没有办法亲手送上宝准备的生日礼物。</p>
+                    <p>苦苦想啊想，翻遍所有攻略，想遍所有idea，终于......想到了这么一个方案。</p>
+                    <p>略显粗糙，但请笑纳嘻嘻......</p>
+                    <p>❤️ 生日快乐，我的少年！ ❤️</p>
+                </div>
+            </div>
+            
+            <button class="magic-btn" onclick="nextPage()">我们一起吹蜡烛许愿 🎂</button>
+        </div>
+    </div>
+    
+    <div id="cake-page" class="page">
+        <div class="container">
+            <h1 style="font-size: 2.5rem; margin-bottom: 20px;">生日快乐</h1>
+            <p class="instruction">吹蜡烛~~（点击一下），许愿喔</p>
+            
+            <div class="cake-scene">
+                <div class="cake-body">
+                    <div class="cake-top"></div>
+                </div>
+                <div class="candle"></div>
+                <div class="flame" id="flame"></div>
+            </div>
+            
+            <div class="blessings-container" id="blessings-container"></div>
+            
+            <button class="magic-btn" id="next-after-cake" style="display: none;" onclick="nextPage()">继续揭秘 ✨</button>
+        </div>
+    </div>
+    
+    <div id="languages-page" class="page">
+        <div class="container">
+            <h1 style="font-size: 3rem; margin-bottom: 20px;">一岁一礼</h1>
+            <p style="font-size: 1.3rem; margin-bottom: 20px; color: #ffcc33;">补上前30年缺席的生日快乐</p>
+            
+            <div class="language-blessings" id="language-blessings"></div>
+            
+            <button class="magic-btn" onclick="nextPage()">查看我们的年度总结报告 📖</button>
+        </div>
+    </div>
+    
+    <div id="letter-page" class="page">
+        <div class="container">
+            <h1 class="letter-title">至我的少年</h1>
+            
+            <div class="letter-wrapper" id="letter-wrapper"></div>
+            
+            <button class="magic-btn" onclick="nextPage()" style="margin-top: 40px; background: linear-gradient(45deg, #8b4513, #b8860b); color: #fff; box-shadow: 0 5px 20px rgba(139, 69, 19, 0.4);">终极彩蛋🎵</button>
+        </div>
+    </div>
+    
+    <div id="song-page" class="page">
+        <div class="container">
+            <h1 class="song-title">《我们》</h1>
+            <p style="font-size: 1.5rem; margin-bottom: 30px; color: #ffcc33;">我把我们今年的故事，写成了一首歌</p>
+            
+            <div class="song-player">
+                <div class="vinyl" id="vinyl"></div>
+                
+                <div class="lyrics" id="lyrics"></div>
+                
+                <audio controls id="song-audio">
+                    <source src="我们的歌.mp3" type="audio/mpeg">
+                    您的浏览器不支持音频元素。
+                </audio>
+            </div>
+            
+            <button class="magic-btn" onclick="nextPage()">开启终极浪漫💕</button>
+        </div>
+    </div>
+    
+    <div id="end-page" class="page">
+        <div class="container">
+            <h1 class="final-title">祝生日快乐！祝新年快乐！</h1>
+            
+            <div class="final-message">
+                <p>新的一岁</p>
+                <p>我将一如既往地虔诚而热烈地爱着你</p>
+                <p>陪伴你、跟随你、支持你</p>
+                <br>
+                <p>谢谢你你走进我的生命里</p>
+                <p>给我带来了爱、带来了光。</p>
+                <p>未来还很长，我们一起慢慢走。</p>
+                <br>
+                <p style="color: #ffb347; font-size: 1.8rem; font-weight: bold;">只爱你，我的少年。</p>
+            </div>
+            
+            <div class="forever">这份礼物，粗糙但真挚，平凡但珍贵，这个网页就像宝的爱一样，永远在这里</div>
+        </div>
+    </div>
+
+    <script>
+        const pages = document.querySelectorAll('.page');
+        const dots = document.querySelectorAll('.indicator-dot');
+        let currentPage = 0;
+        const totalPages = pages.length;
+        
+        // 背景音乐
+        const bgMusic = new Audio('唯一.mp3');
+        bgMusic.loop = true;
+        bgMusic.volume = 0.4;
+        let musicStarted = false;
+        
+        // 页面切换时播放背景音乐
+        function goToPage(pageIndex) {
+            if (pageIndex < 0 || pageIndex >= totalPages) return;
+            
+            pages[currentPage].classList.remove('active');
+            dots[currentPage].classList.remove('active');
+            
+            currentPage = pageIndex;
+            
+            pages[currentPage].classList.add('active');
+            dots[currentPage].classList.add('active');
+            
+            // 切换到第二页时尝试播放背景音乐
+            if (currentPage === 1 && !musicStarted) {
+                playBackgroundMusic();
+            }
+        }
+        
+        function nextPage() {
+            goToPage(currentPage + 1);
+        }
+        
+        // 播放背景音乐函数
+        function playBackgroundMusic() {
+            if (musicStarted) return;
+            
+            bgMusic.play().then(() => {
+                musicStarted = true;
+                console.log("背景音乐开始播放");
+            }).catch((error) => {
+                console.log("背景音乐自动播放被阻止，需要用户交互");
+                // 添加点击播放逻辑
+                document.addEventListener('click', function startMusicOnClick() {
+                    bgMusic.play().then(() => {
+                        musicStarted = true;
+                        console.log("通过用户交互开始播放背景音乐");
+                    }).catch(e => console.log("用户交互后背景音乐播放失败:", e));
+                    document.removeEventListener('click', startMusicOnClick);
+                }, { once: true });
+            });
+        }
+        
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => goToPage(index));
+        });
+        
+        let countdownNum = 5;
+        const countdownDisplay = document.getElementById('countdown-display');
+        const countdownMsg = document.getElementById('countdown-msg');
+        const revealArea = document.getElementById('reveal-area');
+        
+        function startCountdown() {
+            const countdownInterval = setInterval(() => {
+                countdownNum--;
+                countdownDisplay.textContent = countdownNum;
+                
+                if (countdownNum === 0) {
+                    clearInterval(countdownInterval);
+                    countdownDisplay.textContent = "✨";
+                    countdownMsg.textContent = "滴~加载完毕！猜到是什么了嘛";
+                    revealArea.style.display = "block";
+                }
+            }, 1000);
+        }
+        
+        const flame = document.getElementById('flame');
+        const blessingsContainer = document.getElementById('blessings-container');
+        const nextAfterCake = document.getElementById('next-after-cake');
+        let candleBlown = false;
+        
+        const blessings = [
+            "无事绊心弦", "所念皆所愿", "长岁常安", "一生明朗", "温柔闪光", "日子如花花", "每天笑哈哈", 
+            "常拾理想", "终得浪漫", "快意人生", "乐得自在", "事事胜意", "岁岁安澜", "有期有盼", 
+            "无忧无虑", "一生无虞", "长乐未央", "自由自在", "顺风顺水", "八方来财", "爱而无畏", 
+            "不卑不亢", "清澈善良", "真诚依旧", "从容有余", "自信放光芒", "温和且坚定", "温柔且果敢", 
+            "岁岁有我", "年年爱我", "万事万般宜"
+        ];
+        
+        function blowCandle() {
+            if (candleBlown) return;
+            
+            candleBlown = true;
+            flame.classList.add('blown');
+            
+            setTimeout(() => {
+                const containerWidth = blessingsContainer.clientWidth;
+                const containerHeight = blessingsContainer.clientHeight;
+                
+                blessings.forEach((blessing, index) => {
+                    setTimeout(() => {
+                        const word = document.createElement('div');
+                        word.className = 'blessing-word';
+                        
+                        const colorClass = `color-${Math.floor(Math.random() * 4) + 1}`;
+                        word.classList.add(colorClass);
+                        
+                        word.textContent = blessing;
+                        
+                        const left = Math.random() * 80 + 10;
+                        const top = Math.random() * 80 + 10;
+                        
+                        const rotate = (Math.random() * 60) - 30;
+                        
+                        const tx = (Math.random() * 100) - 50;
+                        const ty = (Math.random() * 100) - 50;
+                        
+                        word.style.left = `${left}%`;
+                        word.style.top = `${top}%`;
+                        word.style.setProperty('--rotate', `${rotate}deg`);
+                        word.style.setProperty('--tx', `${tx}px`);
+                        word.style.setProperty('--ty', `${ty}px`);
+                        word.style.animationDelay = `${index * 0.1}s`;
+                        
+                        blessingsContainer.appendChild(word);
+                    }, index * 100);
+                });
+                
+                setTimeout(() => {
+                    nextAfterCake.style.display = "block";
+                }, blessings.length * 100 + 500);
+            }, 800);
+        }
+        
+        flame.addEventListener('click', blowCandle);
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && currentPage === 2) blowCandle();
+        });
+        
+        const languages = [
+            { language: "中文", text: "生日快乐", pronounce: "Shēngrì kuàilè", flag: "🇨🇳" },
+            { language: "英语", text: "Happy Birthday", pronounce: "", flag: "🇺🇸" },
+            { language: "日语", text: "お誕生日おめでとうございます", pronounce: "Otanjoubi omedetou gozaimasu", flag: "🇯🇵" },
+            { language: "韩语", text: "생일 축하합니다", pronounce: "Saengil chukahamnida", flag: "🇰🇷" },
+            { language: "法语", text: "Joyeux anniversaire", pronounce: "", flag: "🇫🇷" },
+            { language: "西班牙语", text: "¡Feliz cumpleaños!", pronounce: "", flag: "🇪🇸" },
+            { language: "德语", text: "Alles Gute zum Geburtstag", pronounce: "", flag: "🇩🇪" },
+            { language: "意大利语", text: "Buon compleanno", pronounce: "", flag: "🇮🇹" },
+            { language: "俄语", text: "С днем рождения", pronounce: "S dnyom rozhdeniya", flag: "🇷🇺" },
+            { language: "葡萄牙语", text: "Feliz aniversário", pronounce: "", flag: "🇵🇹" },
+            { language: "阿拉伯语", text: "عيد ميلاد سعيد", pronounce: "Eid milad saeed", flag: "🇸🇦" },
+            { language: "泰语", text: "สุขสันต์วันเกิด", pronounce: "Sùk-san wan gèrt", flag: "🇹🇭" },
+            { language: "越南语", text: "Chúc mừng sinh nhật", pronounce: "", flag: "🇻🇳" },
+            { language: "粤语", text: "生日快樂", pronounce: "Saang¹ jat⁶ faai³ lok⁶", flag: "🇭🇰" },
+            { language: "闽南语", text: "生日快樂", pronounce: "Senn-ji̍t khòai-lo̍k", flag: "🇹🇼" },
+            { language: "荷兰语", text: "Gelukkige verjaardag", pronounce: "", flag: "🇳🇱" },
+            { language: "希腊语", text: "Χρόνια πολλά", pronounce: "Chronia polla", flag: "🇬🇷" },
+            { language: "瑞典语", text: "Grattis på födelsedagen", pronounce: "", flag: "🇸🇪" },
+            { language: "芬兰语", text: "Hyvää syntymäpäivää", pronounce: "", flag: "🇫🇮" },
+            { language: "波兰语", text: "Wszystkiego najlepszego", pronounce: "", flag: "🇵🇱" },
+            { language: "土耳其语", text: "Doğum günün kutlu olsun", pronounce: "", flag: "🇹🇷" },
+            { language: "印地语", text: "जन्मदिन की शुभकामनाएं", pronounce: "Janmadin ki shubhkaamnayein", flag: "🇮🇳" },
+            { language: "孟加拉语", text: "शुভ जन्मदिन", pronounce: "Shubho jônmôdin", flag: "🇧🇩" },
+            { language: "波斯语", text: "تولدت مبارک", pronounce: "Tavalodet mobarak", flag: "🇮🇷" },
+            { language: "希伯来语", text: "יום הולדת שמח", pronounce: "Yom huledet sameach", flag: "🇮🇱" },
+            { language: "马来语", text: "Selamat hari lahir", pronounce: "", flag: "🇲🇾" },
+            { language: "印尼语", text: "Selamat ulang tahun", pronounce: "", flag: "🇮🇩" },
+            { language: "菲律宾语", text: "Maligayang kaarawan", pronounce: "", flag: "🇵🇭" },
+            { language: "斯瓦希里语", text: "Heri ya siku ya kuzaliwa", pronounce: "", flag: "🇰🇪" },
+            { language: "藏语", text: "སྐར་ཁྲིམས་བཀྲ་ཤིས་བདེ་ལེགས", pronounce: "skar khrims bkra shis bde legs", flag: "🏔️" },
+            { language: "我们的语言", text: "我爱你，不止今年", pronounce: "这份爱，是永恒的诗篇", flag: "❤️" }
+        ];
+        
+        function generateLanguageBlessings() {
+            const container = document.getElementById('language-blessings');
+            const containerWidth = container.clientWidth;
+            const containerHeight = container.clientHeight;
+            
+            languages.forEach((lang, index) => {
+                setTimeout(() => {
+                    const bubble = document.createElement('div');
+                    bubble.className = 'language-bubble';
+                    
+                    let left, top;
+                    let attempts = 0;
+                    do {
+                        left = Math.random() * 85;
+                        top = Math.random() * 85;
+                        attempts++;
+                    } while (attempts < 10);
+                    
+                    const rotate = (Math.random() * 40) - 20;
+                    
+                    const tx = (Math.random() * 80) - 40;
+                    const ty = (Math.random() * 80) - 40;
+                    
+                    bubble.style.left = `${left}%`;
+                    bubble.style.top = `${top}%`;
+                    bubble.style.setProperty('--rotate', `${rotate}deg`);
+                    bubble.style.setProperty('--tx', `${tx}px`);
+                    bubble.style.setProperty('--ty', `${ty}px`);
+                    bubble.style.animationDelay = `${index * 0.1}s`;
+                    
+                    bubble.innerHTML = `
+                        <div class="language-flag">${lang.flag}</div>
+                        <div class="language-name">${lang.language}</div>
+                        <div class="language-text">${lang.text}</div>
+                        ${lang.pronounce ? `<div class="language-pronounce">${lang.pronounce}</div>` : ''}
+                    `;
+                    
+                    container.appendChild(bubble);
+                }, index * 100);
+            });
+        }
+        
+        const letterContent = `
+            <p>过去这一年，</p>
+            <p>是我生命中最神奇、最浪漫、最幸福的一年。</p>
+            <p>因为从这一年起，</p>
+            <p>我的世界里有了"我们"。</p>
+            <br>
+            <p>回望我们共同走过的日子，</p>
+            <p>每一天都充满着不一样的体会、收获与感动。</p>
+            <p>我试着为每一个月，标注下一个关键词，</p>
+            <p>今天，想与你轻轻分享——</p>
+            <br>
+            
+            <div class="month-section">
+                <div class="month-title">1月：合拍</div>
+                <div class="month-content">一起出差的日子里，忙完工作后的相聚，醉生梦死，谈天说地。在一群人的热闹中，唯独与你相处时，有种说不出的合拍与自在。</div>
+            </div>
+            
+            <div class="month-section">
+                <div class="month-title">2月：朦胧</div>
+                <div class="month-content">元宵节的那次分享，像一颗悄悄发芽的种子。朦胧胧胧的气氛里，我忽然察觉，某种不一样的东西，正在生长。</div>
+            </div>
+            
+            <div class="month-section">
+                <div class="month-title">3月：勇敢</div>
+                <div class="month-content">我们在进与退之间徘徊、犹豫，而我由衷感谢——那个最终选择奔向你的，我自己。</div>
+            </div>
+            
+            <div class="month-section">
+                <div class="month-title">4月：确定</div>
+                <div class="month-content">我们追着同一场日落，在暮色里交换了第一个吻，让关系落笔成真。还有月末共享的那份歌单，旋律交织，浪漫至死，我们正式走进了彼此的故事。</div>
+            </div>
+            
+            <div class="month-section">
+                <div class="month-title">5月：奔赴</div>
+                <div class="month-content">为一次相见勇敢奔赴，在小吃摊和午夜街头拥抱亲吻。整夜说不完的话，拥抱的体温，和那一句"再也不放手"的约定。</div>
+            </div>
+            
+            <div class="month-section">
+                <div class="month-title">6月：思念</div>
+                <div class="month-content">相隔千里的日子，思念漫过手机屏幕。那几封跨越2400公里的手写信，是"纸短情长"最真实的模样。</div>
+            </div>
+            
+            <div class="month-section">
+                <div class="month-title">7月：交付</div>
+                <div class="month-content">我们完完全全地将自己托付给对方，从身到心，"我们"从此有了完整的意义。</div>
+            </div>
+            
+            <div class="month-section">
+                <div class="month-title">8月：红豆</div>
+                <div class="month-content">接力棒传递的信任与默契，第一次跨省奔赴。我颈间的项链，换成了你送的那颗红豆。"此物最相思"，从此思念有了形状，爱也有了居所。</div>
+            </div>
+            
+            <div class="month-section">
+                <div class="month-title">9月：日常</div>
+                <div class="month-content">爱悄然化作了日常，安稳、安心，却处处是光。</div>
+            </div>
+            
+            <div class="month-section">
+                <div class="month-title">10月：惊喜</div>
+                <div class="month-content">三十二岁的花束，冬日温暖的围巾。被具体地宠爱着，让我在每一天都心生暖意。</div>
+            </div>
+            
+            <div class="month-section">
+                <div class="month-title">11月：幸福肥</div>
+                <div class="month-content">减掉的体重又悄悄回来，原来有一种胖，是因为幸福无处躲藏。</div>
+            </div>
+            
+            <div class="month-section">
+                <div class="month-title">12月：感恩</div>
+                <div class="month-content">我常常在某个瞬间忽然恍惚：我们竟然就这样，一步步走到了今天。心里涌起的，全是珍惜与感恩。</div>
+            </div>
+            
+            <br>
+            <p>谢谢你，出现在我的2025，</p>
+            <p>让我知道——</p>
+            <p>被爱，是这样具体、这样踏实的一件事。</p>
+            <br>
+            <p>新的一年，我想对你说，也对我们说：</p>
+            <p>我珍惜当下每一个有你的瞬间，</p>
+            <p>也放心将未来，交到我们紧握的手中。</p>
+            <p>我期待与你共度更多的春夏秋冬，</p>
+            <p>更相信——</p>
+            <p>我们会如此，安安稳稳、甜甜蜜蜜地，</p>
+            <p>走向长久。</p>
+            <br>
+            <div class="signature">你的宝 ❤️</div>
+        `;
+        
+        const songLyrics = [
+            "一月是巧合的韵脚，在喧闹中轻轻对上的微笑",
+            "二月是朦胧的预告，在心底埋下伏笔的星苗",
+            "我写下三月最勇敢的注脚，在四月让日落见证，让吻成为序号",
+            "五月的奔赴是千里的破折号，把思念变成深夜的拥抱",
+            "六月的信纸是漫游的坐标，两千四百公里，是思念的步调",
+            "七月的我们，是完整的括号，八月的红豆，是相思唯一的解药",
+            "爱是，九月的陪伴，十月的惊喜，十一月的惦记",
+            "当十二月写下，回望，每一页都写满，幸好你在场",
+            "我爱你 不止今年，是每个明天 更深的眷恋",
+            "将未来 放进我们交握的掌间，走过春秋冬夏，安安稳稳，走向长远",
+            "是漫长誓言，我们这首，未完成诗篇",
+            "我爱你 不止今年，是命定章节 是永恒的扉页",
+            "平凡的日子，被你照亮，被爱萦绕",
+            "谢谢你 让我成为我们，让余生 都有了期盼",
+            "我爱你，不止今年，是每个季节，往复的春天"
+        ];
+        
+        const songAudio = document.getElementById('song-audio');
+        const vinyl = document.getElementById('vinyl');
+        const lyricsElement = document.getElementById('lyrics');
+        let lyricIndex = 0;
+        
+        songAudio.addEventListener('play', () => {
+        vinyl.classList.add('playing');
+        updateLyrics();
+        // 暂停背景音乐
+        if (musicStarted) {
+        bgMusic.pause();
+        }
+        });
+
+       songAudio.addEventListener('pause', () => {
+       vinyl.classList.remove('playing');
+       // 重新播放背景音乐
+       if (musicStarted) {
+       bgMusic.play().catch(e => console.log("背景音乐播放失败:", e));
+       }
+       });
+
+      // 添加歌曲播放结束事件
+      songAudio.addEventListener('ended', () => {
+      vinyl.classList.remove('playing');
+      // 重新播放背景音乐
+      if (musicStarted) {
+      bgMusic.play().catch(e => console.log("背景音乐播放失败:", e));
+      }
+      });
+        
+        function updateLyrics() {
+            if (lyricIndex >= songLyrics.length) lyricIndex = 0;
+            lyricsElement.textContent = songLyrics[lyricIndex];
+            lyricIndex++;
+            
+            if (!songAudio.paused) {
+                setTimeout(updateLyrics, 4000);
+            }
+        }
+        
+        function createStarfield() {
+            const canvas = document.getElementById('starfield');
+            const ctx = canvas.getContext('2d');
+            
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+            
+            const stars = [];
+            const starCount = 300;
+            
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 1.5 + 0.5,
+                    speed: Math.random() * 0.3 + 0.1,
+                    opacity: Math.random() * 0.8 + 0.2,
+                    twinkleSpeed: Math.random() * 0.05 + 0.02,
+                    twinkleDirection: Math.random() > 0.5 ? 1 : -1
+                });
+            }
+            
+            function animateStars() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                for (const star of stars) {
+                    star.opacity += star.twinkleSpeed * star.twinkleDirection;
+                    if (star.opacity > 1 || star.opacity < 0.2) {
+                        star.twinkleDirection *= -1;
+                    }
+                    
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                    ctx.fill();
+                    
+                    star.x -= star.speed;
+                    if (star.x < -10) {
+                        star.x = canvas.width + 10;
+                        star.y = Math.random() * canvas.height;
+                    }
+                }
+                
+                requestAnimationFrame(animateStars);
+            }
+            
+            animateStars();
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            startCountdown();
+            generateLanguageBlessings();
+            document.getElementById('letter-wrapper').innerHTML = letterContent;
+            createStarfield();
+            
+            lyricsElement.textContent = songLyrics[0];
+        });
+        
+        window.addEventListener('resize', () => {
+            if (currentPage === 3) {
+                const container = document.getElementById('language-blessings');
+                container.innerHTML = '';
+                generateLanguageBlessings();
+            }
+        });
+    </script>
+</body>
+</html>
